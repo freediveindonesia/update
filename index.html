@@ -108,11 +108,32 @@ footer{text-align:center;padding:3rem;font-size:0.75rem;color:var(--deep);opacit
 
 @media(max-width:768px){
 .split{grid-template-columns:1fr;gap:2rem}
-.big-num-row{gap:2rem}
-.section-dark,.section-cream,.section-coral,.section-terra{padding:3rem 1.5rem}
-nav{padding:0 1rem}
-.nav-inner{gap:1.5rem}
-.nav-tab{font-size:0.62rem;letter-spacing:1.5px}
+.big-num-row{gap:1.5rem;flex-direction:column}
+.big-num-item{min-width:0}
+.big-num{font-size:3.5rem}
+.section-dark,.section-cream,.section-coral,.section-terra{padding:2.5rem 1.2rem}
+nav{padding:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-inner{gap:0;justify-content:flex-start;padding:0 1rem;min-width:max-content}
+.nav-tab{font-size:0.6rem;letter-spacing:1.2px;padding:18px 12px;white-space:nowrap}
+.hero-title{font-size:2.2rem}
+.flow-text{font-size:0.95rem}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+.proposal{padding:2rem 1.2rem}
+.proposal .big-num{font-size:2.5rem}
+.scenario-header{flex-direction:column;gap:4px}
+.scenario-cost{font-size:1.1rem}
+.calc-row{gap:1rem}
+.calc-val{font-size:1rem}
+.chart-wrap{margin:1rem auto}
+.hbar-label{font-size:0.75rem}
+.inner{overflow-x:hidden}
+}
+@media(max-width:480px){
+.big-num{font-size:2.8rem}
+.hero-title{font-size:1.8rem}
+.split>div{padding:1.5rem !important}
+.proposal .big-num{font-size:2rem}
+h2{font-size:1.5rem !important}
 }
 </style>
 </head>
@@ -355,6 +376,24 @@ nav{padding:0 1rem}
 </table>
 </div>
 </div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">Seasonal <span style="color:var(--sand)">outlook</span></h2>
+<div class="split" style="gap:3rem">
+<div>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8">Lombok's high season runs <strong style="color:var(--cream)">June through September</strong> — more tourists, more surf camp guests, more walk-in demand. This is when the business should consistently hit 15–20 students per month.</p>
+<div style="height:1rem"></div>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8">Low season <strong style="color:var(--cream)">(November through February)</strong> will naturally dip to 5–10 students. The quieter months so far were driven by Anne being abroad, not lack of demand — but seasonal dips are expected and planned for.</p>
+</div>
+<div>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8">The <strong style="color:var(--cream)">target of 14 students per month is an annual average</strong>. Some months will exceed it, some will fall short. Building a financial buffer in high season is key to sustaining operations year-round.</p>
+<div style="height:1rem"></div>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8">The business has only operated for 8 months. A full year of data will reveal the true seasonal pattern and allow for more precise forecasting.</p>
+</div>
+</div>
+</div>
+</div>
 </div>
 
 <!-- ==================== SETTLEMENT ==================== -->
@@ -425,6 +464,15 @@ nav{padding:0 1rem}
 <div class="big-num accent" style="font-size:clamp(2.5rem,6vw,4rem)">25,011,000</div>
 <p>IDR — settlement based on proposed 70/30 split</p>
 </div>
+</div>
+</div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">Value to the <span style="color:var(--sand)">surf camp</span></h2>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8;max-width:700px">Beyond the direct profit split, freediving adds real value to the surf camp offering. <strong style="color:var(--cream)">41% of all freediving students come through Google — guests who found Freedive Indonesia first and booked the camp because of it.</strong> The freediving program differentiates the camp from competitors, adds to the 5.0 review ecosystem, and gives guests a reason to stay longer and come back.</p>
+<div style="height:1rem"></div>
+<p style="font-size:0.95rem;opacity:0.7;line-height:1.8;max-width:700px">Olle's 30% share reflects the financial side of the partnership. The full picture includes the guests, the reputation, and a unique offering that no other surf camp in Lombok has.</p>
 </div>
 </div>
 
