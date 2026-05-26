@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freedive Indonesia — Business Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--deep:#193037;--coral:#D26F5E;--terra:#7D4A43;--sand:#D4B093;--teal:#1C8394;--cream:#F5F0EA;--white:#fff}
+body{font-family:'Montserrat',sans-serif;color:var(--deep);background:var(--cream);overflow-x:hidden}
+h1,h2,h3,.big-num{font-family:'Playfair Display',serif}
+.accent{color:var(--coral)}
+
+/* TEXTURE */
+.tex{position:relative}
+.tex::before{content:'';position:absolute;inset:0;opacity:0.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;z-index:1}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;padding:0 3rem;background:var(--deep)}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:center;align-items:center;height:56px;gap:3rem}
+.nav-tab{font-size:0.72rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(245,240,234,0.45);cursor:pointer;transition:color 0.3s;padding:18px 0;border-bottom:2px solid transparent}
+.nav-tab:hover{color:var(--cream)}
+.nav-tab.active{color:var(--coral);border-bottom-color:var(--coral)}
+
+/* SECTIONS */
+.page{display:none}.page.active{display:block}
+.section-dark{background:var(--deep);color:var(--cream);padding:5rem 3rem}
+.section-cream{background:var(--cream);color:var(--deep);padding:5rem 3rem;position:relative}
+.section-coral{background:var(--coral);color:var(--cream);padding:5rem 3rem}
+.section-terra{background:var(--terra);color:var(--cream);padding:4rem 3rem}
+.inner{max-width:1100px;margin:0 auto}
+
+/* HERO */
+.hero-title{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;line-height:1.05;margin-bottom:1.5rem}
+.hero-sub{font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:1rem;opacity:0.6}
+
+/* BIG NUMBERS */
+.big-num{font-size:clamp(3rem,8vw,6rem);font-weight:900;line-height:1}
+.big-num-row{display:flex;gap:4rem;flex-wrap:wrap;margin:2rem 0}
+.big-num-item{flex:1;min-width:200px}
+.big-num-label{font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;margin-top:0.5rem;opacity:0.5}
+
+/* FLOWING TEXT */
+.flow-text{font-size:1.1rem;line-height:1.8;max-width:700px;opacity:0.8}
+.flow-text strong{opacity:1}
+
+/* SPLIT LAYOUT */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.split-text h2{font-size:2.2rem;margin-bottom:1rem;line-height:1.15}
+.split-text p{font-size:0.95rem;line-height:1.8;opacity:0.75}
+
+/* HORIZONTAL BARS */
+.hbar{margin:1.2rem 0}
+.hbar-label{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px}
+.hbar-label span:last-child{font-weight:700}
+.hbar-track{height:10px;background:rgba(25,48,55,0.08);border-radius:5px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:5px;transition:width 1.5s ease}
+.section-dark .hbar-track{background:rgba(245,240,234,0.1)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:0.88rem}
+th{text-align:left;padding:12px 0;font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;border-bottom:2px solid var(--deep);font-weight:600;opacity:0.5}
+td{padding:14px 0;border-bottom:1px solid rgba(25,48,55,0.08)}
+.section-dark th{border-bottom-color:rgba(245,240,234,0.15);color:var(--sand)}
+.section-dark td{border-bottom-color:rgba(245,240,234,0.06)}
+.text-right{text-align:right}
+.font-bold{font-weight:700}
+
+/* CHART */
+.chart-wrap{max-width:700px;margin:2rem auto}
+canvas{max-height:320px}
+
+/* DIVIDER LINE */
+.line{width:60px;height:2px;background:var(--coral);margin:2rem 0}
+.section-dark .line{background:var(--sand)}
+
+/* PROPOSAL BOX */
+.proposal{border:2px solid var(--coral);border-radius:0;padding:3rem;margin:2rem 0;text-align:center}
+.proposal .big-num{color:var(--coral)}
+.proposal p{margin-top:1rem;font-size:0.95rem;opacity:0.7}
+.section-dark .proposal{border-color:var(--sand)}
+.section-dark .proposal .big-num{color:var(--sand)}
+
+/* SCENARIO BARS (for Choky model) */
+.scenario{margin:1.5rem 0;padding:1.5rem 0;border-bottom:1px solid rgba(25,48,55,0.08)}
+.scenario:last-child{border-bottom:none}
+.scenario-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.scenario-name{font-weight:600;font-size:0.9rem}
+.scenario-cost{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700}
+.scenario-bar{height:14px;background:rgba(25,48,55,0.06);border-radius:7px;overflow:hidden}
+.scenario-fill{height:100%;border-radius:7px}
+.scenario-note{font-size:0.78rem;opacity:0.5;margin-top:6px}
+.section-dark .scenario{border-bottom-color:rgba(245,240,234,0.08)}
+.section-dark .scenario-bar{background:rgba(245,240,234,0.08)}
+
+/* FLOW CALC */
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid rgba(25,48,55,0.1)}
+.calc-row:last-child{border-bottom:none}
+.calc-label{font-size:0.9rem}
+.calc-val{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700}
+.calc-note{font-size:0.72rem;opacity:0.4;margin-top:2px}
+.calc-highlight{background:rgba(210,111,94,0.1);margin:0 -2rem;padding:20px 2rem;border-radius:0}
+
+/* FOOTER */
+footer{text-align:center;padding:3rem;font-size:0.75rem;color:var(--deep);opacity:0.3}
+
+@media(max-width:768px){
+.split{grid-template-columns:1fr;gap:2rem}
+.big-num-row{gap:2rem}
+.section-dark,.section-cream,.section-coral,.section-terra{padding:3rem 1.5rem}
+nav{padding:0 1rem}
+.nav-inner{gap:1.5rem}
+.nav-tab{font-size:0.62rem;letter-spacing:1.5px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+<div class="nav-tab active" data-tab="overview">Overview</div>
+<div class="nav-tab" data-tab="revenue">Revenue</div>
+<div class="nav-tab" data-tab="costs">Costs</div>
+<div class="nav-tab" data-tab="growth">Growth</div>
+<div class="nav-tab" data-tab="settlement">Settlement</div>
+</div>
+</nav>
+
+<!-- ==================== OVERVIEW ==================== -->
+<div id="overview" class="page active">
+
+<div class="section-dark">
+<div class="inner">
+<div class="hero-sub">October 2025 — May 2026</div>
+<h1 class="hero-title">6 months of<br><span class="accent">Freedive Indonesia</span></h1>
+<div class="line"></div>
+<p class="flow-text">A business report for Freedive Indonesia at SurfCamp Lombok, Gerupuk. The numbers, the insights, and the plan forward.</p>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<div class="big-num-row">
+<div class="big-num-item"><div class="big-num" style="color:var(--deep)">55</div><div class="big-num-label">paid students</div></div>
+<div class="big-num-item"><div class="big-num accent">147M</div><div class="big-num-label">revenue (IDR)</div></div>
+<div class="big-num-item"><div class="big-num" style="color:var(--teal)">79M</div><div class="big-num-label">net profit</div></div>
+<div class="big-num-item"><div class="big-num" style="color:var(--terra)">54%</div><div class="big-num-label">margin</div></div>
+</div>
+</div>
+</div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:2rem;margin-bottom:0.5rem">Monthly <span class="accent">revenue & profit</span></h2>
+<p style="opacity:0.5;font-size:0.85rem;margin-bottom:2rem">From first students in October to 22 paid students in May</p>
+<div class="chart-wrap" style="max-width:900px"><canvas id="monthlyChart" height="280"></canvas></div>
+</div>
+</div>
+
+<div class="section-coral">
+<div class="inner" style="text-align:center">
+<div class="big-num" style="font-size:clamp(2rem,5vw,3.5rem);color:var(--cream)">5.0 star rating</div>
+<p style="font-size:1.1rem;margin-top:1rem;opacity:0.85">13 Google Reviews — 900 Google Maps views — zero marketing spend</p>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<div class="split">
+<div class="split-text">
+<h2>From 2 students<br>to <span class="accent">22 in a month</span></h2>
+<p>Revenue grew 20x in 6 months. The business is accelerating into high season (June — September). The quieter months were driven by Anne being abroad, not by lack of demand.</p>
+</div>
+<div><canvas id="studentsChart" height="250"></canvas></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== REVENUE ==================== -->
+<div id="revenue" class="page">
+
+<div class="section-dark">
+<div class="inner">
+<div class="hero-sub">Revenue Breakdown</div>
+<h1 class="hero-title">Where the <span class="accent">money</span> comes from</h1>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<div class="split">
+<div>
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">By course type</h2>
+<div class="hbar"><div class="hbar-label"><span>Freediver (2-day cert)</span><span>112.7M — 76%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:76%;background:var(--coral)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Discovery (1 day)</span><span>22.5M — 15%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:15%;background:var(--teal)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Advanced (3-day cert)</span><span>6.0M — 4%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:4%;background:var(--sand)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Coaching</span><span>4.4M — 3%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:3%;background:var(--terra)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Surf Apnea</span><span>1.8M — 1%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:1.2%;background:var(--deep)"></div></div></div>
+</div>
+<div>
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">By source</h2>
+<div class="hbar"><div class="hbar-label"><span>Surf Camp guests</span><span>24 students — 41%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:41%;background:var(--teal)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Google / organic</span><span>24 students — 41%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:41%;background:var(--coral)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Referral</span><span>9 students — 15%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:15%;background:var(--sand)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Other</span><span>2 students — 3%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:3%;background:var(--terra)"></div></div></div>
+<p style="font-size:0.82rem;opacity:0.5;margin-top:1rem">Surf camp guests and Google each drive 41% of students. Together with referrals, all organic — no paid marketing.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="section-terra">
+<div class="inner" style="text-align:center">
+<div class="big-num" style="font-size:clamp(2.5rem,6vw,4rem)">36 million</div>
+<p style="font-size:1.1rem;margin-top:0.8rem;opacity:0.85">discounted in 6 months — 20% of total revenue given away</p>
+<p style="font-size:0.9rem;margin-top:1.5rem;opacity:0.65">Early students paid as low as 1.5M for a 4.5M course. Recent students pay 3.5–3.9M.<br>Decision: stop discounting. Camp guests keep a small friends-rate.</p>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:0.5rem">Revenue <span class="accent">per course</span></h2>
+<p style="opacity:0.5;font-size:0.85rem;margin-bottom:2rem">Full breakdown of all paid students</p>
+<table>
+<tr><th>Course</th><th>Students</th><th class="text-right">Total Revenue</th><th class="text-right">Avg Price</th><th class="text-right">Listed Price</th></tr>
+<tr><td class="font-bold">Freediver (2-day cert)</td><td>35</td><td class="text-right font-bold" style="color:var(--coral)">112,700,000</td><td class="text-right">3,220,000</td><td class="text-right" style="opacity:0.4">4,500,000</td></tr>
+<tr><td>Discovery Freediving</td><td>12</td><td class="text-right">22,500,000</td><td class="text-right">1,580,000</td><td class="text-right" style="opacity:0.4">1,950,000</td></tr>
+<tr><td>Advanced Freediver</td><td>1</td><td class="text-right">6,000,000</td><td class="text-right">6,000,000</td><td class="text-right" style="opacity:0.4">6,000,000</td></tr>
+<tr><td>Coaching Session</td><td>5</td><td class="text-right">4,400,000</td><td class="text-right">880,000</td><td class="text-right" style="opacity:0.4">900,000</td></tr>
+<tr><td>Surf Apnea</td><td>3</td><td class="text-right">1,800,000</td><td class="text-right">600,000</td><td class="text-right" style="opacity:0.4">500,000</td></tr>
+<tr style="border-top:2px solid var(--deep)"><td class="font-bold">Total</td><td class="font-bold">55</td><td class="text-right font-bold" style="color:var(--coral)">147,430,000</td><td class="text-right font-bold">2,680,000</td><td></td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ==================== COSTS ==================== -->
+<div id="costs" class="page">
+
+<div class="section-dark">
+<div class="inner">
+<div class="hero-sub">Cost Structure</div>
+<h1 class="hero-title">68M in costs<br><span class="accent">across 8 months</span></h1>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<div class="split">
+<div>
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">Where it goes</h2>
+<div class="hbar"><div class="hbar-label"><span>Salary instructor (Choky)</span><span style="color:var(--coral)">41.3M — 61%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:61%;background:var(--coral)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Pool rental</span><span>10.9M — 16%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:16%;background:var(--teal)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Gear replacement</span><span>9.4M — 14%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:14%;background:var(--sand)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Certification fees</span><span>3.4M — 5%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:5%;background:var(--terra)"></div></div></div>
+<div class="hbar"><div class="hbar-label"><span>Captain fees</span><span>2.6M — 4%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:4%;background:var(--deep)"></div></div></div>
+</div>
+<div>
+<p class="flow-text" style="max-width:100%">Choky currently receives 50% of the course fee per student — <strong>61% of all costs</strong>. The plan is to free Choky up for bigger things: spearfishing trips, adventure day trips, and expanding the lifestyle side of the freediving offering.</p>
+<div class="line"></div>
+<p class="flow-text" style="max-width:100%">A hired instructor handles the routine pool sessions and theory, while Choky focuses on what he does best — ocean, adventure, and building out premium experiences.</p>
+<div style="height:1.5rem"></div>
+<p class="flow-text" style="max-width:100%"><strong>Surf camp covers boats, fuel, captain, and classroom at zero cost.</strong> Estimated hypothetical fuel: ~35 boat trips at 100K each = 3.5M IDR. A real advantage of the partnership.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:0.5rem">Freeing up Choky for <span style="color:var(--sand)">bigger things</span></h2>
+<p style="opacity:0.5;font-size:0.85rem;margin-bottom:2rem">Cost comparison at 15 students per month — hiring an instructor lets Choky focus on spearfishing, adventure trips, and premium ocean experiences</p>
+<div style="max-width:700px">
+<div class="scenario">
+<div class="scenario-header"><span class="scenario-name">Current: Choky handles all instruction (50% per student)</span><span class="scenario-cost" style="color:var(--coral)">26.3M / month</span></div>
+<div class="scenario-bar"><div class="scenario-fill" style="width:100%;background:var(--coral)"></div></div>
+<div class="scenario-note">Variable cost — Choky tied up with pool sessions and theory all week</div>
+</div>
+<div class="scenario">
+<div class="scenario-header"><span class="scenario-name">Transition: hired instructor for pool/theory, Choky for ocean + trips</span><span class="scenario-cost" style="color:var(--sand)">~18M / month</span></div>
+<div class="scenario-bar"><div class="scenario-fill" style="width:68%;background:var(--sand)"></div></div>
+<div class="scenario-note">Frees Choky 3–4 days per week for spearfishing and adventure day trips</div>
+</div>
+<div class="scenario">
+<div class="scenario-header"><span class="scenario-name">Full transition: salaried instructor at 12M, Choky fully on adventures</span><span class="scenario-cost" style="color:var(--teal)">12M / month</span></div>
+<div class="scenario-bar"><div class="scenario-fill" style="width:46%;background:var(--teal)"></div></div>
+<div class="scenario-note">Choky builds out spearfishing and trip revenue as a separate income stream</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== GROWTH ==================== -->
+<div id="growth" class="page">
+
+<div class="section-dark">
+<div class="inner">
+<div class="hero-sub">Growth Plan</div>
+<h1 class="hero-title">The road to <span class="accent">20M per month</span></h1>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<p class="flow-text" style="margin-bottom:2rem">Anne's target take-home is <strong>20 million IDR per month</strong>. At a proposed 70/30 profit split, here's the math:</p>
+<div class="big-num-row">
+<div class="big-num-item"><div class="big-num accent">28.6M</div><div class="big-num-label">monthly profit needed</div></div>
+<div class="big-num-item"><div class="big-num" style="color:var(--teal)">14</div><div class="big-num-label">students per month</div></div>
+<div class="big-num-item"><div class="big-num" style="color:var(--terra)">48M</div><div class="big-num-label">monthly revenue needed</div></div>
+</div>
+<div class="line"></div>
+<p class="flow-text">May already hit 22 students and 62M revenue. <strong>The target is achievable</strong> — the question is maintaining it through quieter months (November—February) and scaling beyond it in high season.</p>
+</div>
+</div>
+
+<div class="section-coral">
+<div class="inner" style="text-align:center">
+<p style="font-size:1.1rem;opacity:0.85;margin-bottom:1rem">If we stop discounting and charge closer to listed prices</p>
+<div class="big-num" style="font-size:clamp(2rem,5vw,3.5rem)">13 students</div>
+<p style="font-size:1.1rem;margin-top:0.8rem;opacity:0.85">is enough for the same profit target — down from 20 with current discounts</p>
+</div>
+</div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:2rem">Hiring <span style="color:var(--sand)">roadmap</span></h2>
+<div class="split" style="gap:3rem">
+<div style="border:1px solid rgba(245,240,234,0.12);padding:2.5rem">
+<div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:1rem">Phase 1 — now</div>
+<h3 style="font-size:1.4rem;margin-bottom:1rem">Part-time safety diver</h3>
+<p style="font-size:0.9rem;opacity:0.6;line-height:1.7">Local hire for pool sessions and ocean backup. 2–3M per month. No KITAS needed. Starts freeing Choky for spearfishing trips and adventure days.</p>
+</div>
+<div style="border:1px solid rgba(245,240,234,0.12);padding:2.5rem">
+<div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--coral);margin-bottom:1rem">Phase 2 — when consistent</div>
+<h3 style="font-size:1.4rem;margin-bottom:1rem">Full-time instructor</h3>
+<p style="font-size:0.9rem;opacity:0.6;line-height:1.7">Certified freediving instructor. 10–15M per month + 30M KITAS. Handles all pool and theory instruction. Choky fully transitions to spearfishing, adventure trips, and premium ocean experiences — a new revenue stream for the camp. Trigger: 3–4 consecutive months above 15 students.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:1.5rem">Unit <span class="accent">economics</span></h2>
+<table>
+<tr><th>Metric</th><th class="text-right">Current</th><th class="text-right">After stopping discounts</th></tr>
+<tr><td>Average revenue per student</td><td class="text-right">2,680,000</td><td class="text-right font-bold" style="color:var(--teal)">3,500,000</td></tr>
+<tr><td>Average cost per student</td><td class="text-right">1,240,000</td><td class="text-right">1,240,000</td></tr>
+<tr><td>Average profit per student</td><td class="text-right font-bold" style="color:var(--coral)">1,440,000</td><td class="text-right font-bold" style="color:var(--teal)">2,260,000</td></tr>
+<tr><td>Breakeven students for 28.6M profit</td><td class="text-right">20</td><td class="text-right font-bold" style="color:var(--teal)">13</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ==================== SETTLEMENT ==================== -->
+<div id="settlement" class="page">
+
+<div class="section-dark">
+<div class="inner">
+<div class="hero-sub">Settlement & Profit Split</div>
+<h1 class="hero-title">Proposed split<br><span class="accent">70 / 30</span></h1>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<div class="split">
+<div>
+<h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--coral)">Anne — 70%</h2>
+<p class="flow-text" style="max-width:100%">All instruction, Apnea Total certification, student communication, admin, marketing, course design, safety protocols, content creation, brand building.</p>
+</div>
+<div>
+<h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--teal)">Olle — 30%</h2>
+<p class="flow-text" style="max-width:100%">Boats, classroom space, captain, accommodation infrastructure. Guest pipeline from the surf camp — approximately 40% of all students come directly from camp bookings.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="section-dark">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:2rem">Investments <span style="color:var(--sand)">overview</span></h2>
+<div class="split" style="gap:3rem">
+<div>
+<div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--coral);margin-bottom:1rem">Anne invested</div>
+<div class="big-num accent" style="font-size:2.5rem;margin-bottom:1rem">51.3M</div>
+<table>
+<tr><td>Freediving gear (fins, wetsuits, masks, etc.)</td><td class="text-right font-bold">26.3M</td></tr>
+<tr><td style="color:var(--sand)">Instructor certification (Apnea Total)*</td><td class="text-right font-bold" style="color:var(--sand)">25.0M</td></tr>
+</table>
+</div>
+<div>
+<div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:1rem">Olle invested</div>
+<div class="big-num" style="font-size:2.5rem;margin-bottom:1rem;color:var(--teal)">37.4M</div>
+<table>
+<tr><td>Equipment (noseclips, weights, gear)</td><td class="text-right font-bold">7.4M</td></tr>
+<tr><td style="color:var(--sand)">KITAS working visa for Anne*</td><td class="text-right font-bold" style="color:var(--sand)">30.0M</td></tr>
+</table>
+</div>
+</div>
+<p style="font-size:0.82rem;opacity:0.4;margin-top:2rem">*The two largest items — instructor certification (25M) and KITAS (30M) — are one-time enabling costs. Without either, the business cannot operate. They roughly balance each other out.</p>
+</div>
+</div>
+
+<div class="section-cream tex">
+<div class="inner">
+<h2 style="font-size:1.8rem;margin-bottom:2rem">Settlement <span class="accent">calculation</span></h2>
+<div style="max-width:650px">
+<div class="calc-row"><span class="calc-label">Net Operational Profit</span><span class="calc-val" style="color:var(--teal)">79,295,000</span></div>
+<div class="calc-row"><span class="calc-label">Anne invested</span><span class="calc-val">– 51,340,000</span></div>
+<div class="calc-row"><span class="calc-label">Olle invested</span><span class="calc-val">– 37,350,000</span></div>
+<div class="calc-row" style="background:rgba(25,48,55,0.04);margin:0 -2rem;padding:16px 2rem"><div><span class="calc-label font-bold">Surplus after investments</span><div class="calc-note">Nearly breakeven — within 1 month of recovering all capital</div></div><span class="calc-val accent">– 9,395,000</span></div>
+<div class="calc-row"><span class="calc-label">Olle's 30% share of surplus</span><span class="calc-val">– 2,819,000</span></div>
+<div class="calc-row"><div><span class="calc-label">Olle total owed</span><div class="calc-note">His investment back + his share of surplus</div></div><span class="calc-val" style="color:var(--teal)">34,531,000</span></div>
+<div class="calc-row"><span class="calc-label">Already received</span><span class="calc-val">– 9,520,000</span></div>
+</div>
+
+<div class="proposal">
+<div style="font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;opacity:0.5;margin-bottom:0.5rem">Anne will transfer to Olle</div>
+<div class="big-num accent" style="font-size:clamp(2.5rem,6vw,4rem)">25,011,000</div>
+<p>IDR — settlement based on proposed 70/30 split</p>
+</div>
+</div>
+</div>
+
+<div class="section-coral">
+<div class="inner" style="text-align:center">
+<p style="font-size:1.1rem;opacity:0.85">The business is 9.4M away from fully recovering all investments. At the current pace, that happens within the next month. After that, every rupiah is pure profit — split 70/30.</p>
+</div>
+</div>
+
+</div>
+
+<footer>Freedive Indonesia — Business Report — As of May 26, 2026 — SurfCamp Lombok, Gerupuk, South Lombok</footer>
+
+<script>
+document.querySelectorAll('.nav-tab').forEach(t=>{
+t.addEventListener('click',()=>{
+document.querySelectorAll('.nav-tab').forEach(n=>n.classList.remove('active'));
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+t.classList.add('active');
+document.getElementById(t.dataset.tab).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+});
+});
+Chart.defaults.color='rgba(245,240,234,0.5)';
+Chart.defaults.borderColor='rgba(245,240,234,0.06)';
+Chart.defaults.font.family="'Montserrat',sans-serif";
+const m=['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+new Chart(document.getElementById('monthlyChart'),{type:'bar',data:{labels:m,datasets:[
+{label:'Revenue',data:[3,0,10.2,6,30.8,4.2,30.9,62.3],backgroundColor:'rgba(28,131,148,0.75)',borderRadius:4,borderSkipped:false,order:2},
+{label:'Profit',data:[2.45,0,9.48,6,25.3,0.75,12.3,23],backgroundColor:'rgba(210,111,94,0.85)',borderRadius:4,borderSkipped:false,order:1}
+]},options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:20,font:{size:11}}}},scales:{y:{ticks:{callback:v=>v+'M'},grid:{color:'rgba(245,240,234,0.04)'}},x:{grid:{display:false}}}}});
+new Chart(document.getElementById('studentsChart'),{type:'bar',data:{labels:m,datasets:[{data:[2,0,4,4,12,4,7,22],backgroundColor:['#7D4A43','#7D4A43','#7D4A43','#7D4A43','#1C8394','#7D4A43','#1C8394','#D26F5E'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{stepSize:5},grid:{color:'rgba(25,48,55,0.06)'}},x:{grid:{display:false}}}}});
+</script>
+</body>
+</html>
